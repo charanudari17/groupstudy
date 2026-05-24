@@ -1,0 +1,485 @@
+/* ProfilePage.css - Premium Obsidian styling */
+
+.profile-page {
+    min-height: 100vh;
+    background: var(--dark-color);
+    background-image: var(--bg-gradient);
+    padding: 30px 40px;
+    font-family: 'Outfit', sans-serif;
+    color: var(--text-main);
+}
+
+.profile-nav {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 30px;
+    padding-bottom: 15px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.back-btn {
+    background: none;
+    border: none;
+    color: var(--text-muted);
+    font-size: 1em;
+    font-weight: 600;
+    cursor: pointer;
+    transition: var(--transition-smooth);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.back-btn:hover {
+    color: var(--primary-color);
+    transform: translateX(-4px);
+}
+
+.admin-btn {
+    font-size: 0.9em;
+    padding: 8px 16px;
+    border: 1px solid rgba(139, 92, 246, 0.4);
+    background: rgba(139, 92, 246, 0.1);
+    color: #c084fc;
+    border-radius: 12px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: var(--transition-smooth);
+}
+
+.admin-btn:hover {
+    background: rgba(139, 92, 246, 0.25);
+    box-shadow: 0 0 15px rgba(139, 92, 246, 0.4);
+}
+
+/* Layout */
+.profile-layout {
+    display: grid;
+    grid-template-columns: 320px 1fr;
+    gap: 30px;
+    align-items: start;
+}
+
+/* Sidebar Box */
+.profile-sidebar-glass {
+    background: var(--glass-bg);
+    backdrop-filter: blur(12px);
+    border: 1px solid var(--glass-border);
+    border-radius: 24px;
+    padding: 30px 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 25px;
+    box-shadow: var(--card-shadow);
+}
+
+.profile-avatar-display {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 8px;
+}
+
+.profile-logo-img {
+    width: 110px;
+    height: 110px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 3px solid var(--primary-color);
+    box-shadow: 0 0 20px rgba(99, 102, 241, 0.35);
+    transition: var(--transition-smooth);
+}
+
+.profile-logo-img:hover {
+    transform: scale(1.05);
+}
+
+.profile-logo-initials {
+    width: 110px;
+    height: 110px;
+    border-radius: 50%;
+    background: var(--primary-gradient);
+    color: white;
+    font-size: 3em;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: var(--button-shadow);
+}
+
+.profile-avatar-display h3 {
+    margin: 10px 0 2px;
+    font-size: 1.3em;
+    font-weight: 700;
+    color: var(--text-main);
+}
+
+.profile-avatar-display p {
+    color: var(--text-muted);
+    font-size: 0.9em;
+}
+
+/* Curated Avatars */
+.curated-avatars-box {
+    border-top: 1px solid rgba(255, 255, 255, 0.05);
+    padding-top: 20px;
+}
+
+.curated-avatars-box h4 {
+    font-size: 0.95em;
+    margin-bottom: 12px;
+    color: var(--text-muted);
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.avatars-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 8px;
+    margin-bottom: 15px;
+}
+
+.avatar-choice {
+    width: 100%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    object-fit: cover;
+    cursor: pointer;
+    border: 2px solid transparent;
+    transition: var(--transition-smooth);
+}
+
+.avatar-choice:hover {
+    transform: scale(1.1);
+    border-color: var(--primary-color);
+}
+
+.avatar-choice.active {
+    border-color: var(--secondary-color);
+    box-shadow: 0 0 10px var(--secondary-color);
+}
+
+.custom-url-input {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.custom-url-input label {
+    font-size: 0.85em;
+    color: var(--text-muted);
+}
+
+.custom-url-input input {
+    padding: 8px 12px;
+    background: rgba(15, 23, 42, 0.5);
+    border: 1px solid var(--glass-border);
+    border-radius: 8px;
+    color: var(--text-main);
+    font-size: 0.85em;
+}
+
+.custom-url-input input:focus {
+    outline: none;
+    border-color: var(--primary-color);
+    box-shadow: 0 0 10px rgba(99, 102, 241, 0.2);
+}
+
+/* Main Cards */
+.profile-main-content {
+    display: flex;
+    flex-direction: column;
+    gap: 25px;
+}
+
+.profile-card-glass {
+    background: var(--glass-bg);
+    backdrop-filter: blur(12px);
+    border: 1px solid var(--glass-border);
+    border-radius: 24px;
+    padding: 30px;
+    box-shadow: var(--card-shadow);
+}
+
+.profile-card-glass h3 {
+    font-size: 1.25em;
+    font-weight: 800;
+    margin-bottom: 20px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    color: var(--text-main);
+}
+
+/* Forms styling */
+.profile-form {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.form-group-profile {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.form-group-profile label {
+    font-size: 0.9em;
+    font-weight: 600;
+    color: var(--text-muted);
+}
+
+.form-group-profile input,
+.form-group-profile textarea,
+.form-group-profile select {
+    padding: 12px 16px;
+    background: rgba(15, 23, 42, 0.5);
+    border: 1px solid var(--glass-border);
+    border-radius: 12px;
+    color: var(--text-main);
+    font-size: 0.95em;
+    transition: var(--transition-smooth);
+}
+
+.form-group-profile input:focus,
+.form-group-profile textarea:focus,
+.form-group-profile select:focus {
+    outline: none;
+    border-color: var(--primary-color);
+    background: rgba(15, 23, 42, 0.8);
+    box-shadow: 0 0 15px rgba(99, 102, 241, 0.25);
+}
+
+.save-btn {
+    margin-top: 10px;
+    width: fit-content;
+    padding: 12px 35px;
+}
+
+/* Skill tags management */
+.skills-inline-form {
+    display: grid;
+    grid-template-columns: 1fr 180px 140px;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.skills-inline-form input,
+.skills-inline-form select {
+    padding: 10px 14px;
+    background: rgba(15, 23, 42, 0.5);
+    border: 1px solid var(--glass-border);
+    border-radius: 10px;
+    color: var(--text-main);
+}
+
+.skills-inline-form input:focus,
+.skills-inline-form select:focus {
+    outline: none;
+    border-color: var(--primary-color);
+}
+
+.skills-chips-wrapper {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.skill-chip {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-size: 0.88em;
+    font-weight: 700;
+}
+
+.skill-strong {
+    background: rgba(16, 185, 129, 0.12);
+    color: #34d399;
+    border: 1px solid rgba(16, 185, 129, 0.25);
+}
+
+.skill-weak {
+    background: rgba(245, 158, 11, 0.12);
+    color: #fbbf24;
+    border: 1px solid rgba(245, 158, 11, 0.25);
+}
+
+.delete-skill-btn {
+    background: none;
+    border: none;
+    color: inherit;
+    font-size: 1.2em;
+    cursor: pointer;
+    padding: 0;
+    line-height: 1;
+    opacity: 0.7;
+    transition: var(--transition-smooth);
+}
+
+.delete-skill-btn:hover {
+    opacity: 1;
+    transform: scale(1.2);
+}
+
+/* Schedule management */
+.schedule-inline-form {
+    display: flex;
+    gap: 15px;
+    align-items: flex-end;
+    margin-bottom: 25px;
+}
+
+.sched-col {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    flex: 1;
+}
+
+.sched-col label {
+    font-size: 0.85em;
+    color: var(--text-muted);
+    font-weight: 600;
+}
+
+.sched-col select,
+.sched-col input {
+    padding: 10px 14px;
+    background: rgba(15, 23, 42, 0.5);
+    border: 1px solid var(--glass-border);
+    border-radius: 10px;
+    color: var(--text-main);
+    width: 100%;
+}
+
+.sched-col select:focus,
+.sched-col input:focus {
+    outline: none;
+    border-color: var(--primary-color);
+}
+
+.sched-btn {
+    height: 42px;
+    padding: 0 25px;
+}
+
+.schedules-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 12px;
+}
+
+.schedule-card-profile {
+    background: rgba(15, 23, 42, 0.35);
+    border: 1px solid var(--glass-border);
+    padding: 15px;
+    border-radius: 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    transition: var(--transition-smooth);
+}
+
+.schedule-card-profile:hover {
+    border-color: rgba(99, 102, 241, 0.3);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.25);
+}
+
+.schedule-card-profile strong {
+    font-size: 0.95em;
+    color: var(--text-main);
+}
+
+.schedule-card-profile p {
+    font-size: 0.85em;
+    color: var(--text-muted);
+    margin: 2px 0 0;
+}
+
+.delete-sched-btn {
+    background: none;
+    border: 1px solid rgba(239, 68, 68, 0.3);
+    color: #f87171;
+    padding: 4px 10px;
+    border-radius: 8px;
+    font-size: 0.8em;
+    font-weight: 600;
+    cursor: pointer;
+    transition: var(--transition-smooth);
+}
+
+.delete-sched-btn:hover {
+    background: rgba(239, 68, 68, 0.15);
+    border-color: #f87171;
+}
+
+/* Loading/Alerts */
+.profile-loading {
+    min-height: 100vh;
+    background: var(--dark-color);
+    padding: 30px 40px;
+    display: flex;
+    flex-direction: column;
+    gap: 30px;
+}
+
+.profile-header-skeleton {
+    height: 60px;
+    border-radius: 12px;
+    width: 30%;
+    opacity: 0.1;
+}
+
+.profile-card-skeleton {
+    height: 400px;
+    border-radius: 24px;
+    width: 100%;
+    opacity: 0.1;
+}
+
+.profile-alert {
+    padding: 12px 24px;
+    border-radius: 12px;
+    margin-bottom: 25px;
+    font-size: 0.95em;
+    font-weight: 600;
+    animation: fadeInUp 0.4s ease-out;
+}
+
+.alert-error {
+    background: rgba(239, 68, 68, 0.12);
+    color: #f87171;
+    border: 1px solid rgba(239, 68, 68, 0.2);
+}
+
+.alert-success {
+    background: rgba(16, 185, 129, 0.12);
+    color: #34d399;
+    border: 1px solid rgba(16, 185, 129, 0.2);
+}
+
+/* Responsive */
+@media (max-width: 900px) {
+    .profile-layout {
+        grid-template-columns: 1fr;
+    }
+    .skills-inline-form {
+        grid-template-columns: 1fr;
+    }
+    .schedule-inline-form {
+        flex-direction: column;
+        align-items: stretch;
+    }
+    .sched-btn {
+        width: 100%;
+    }
+}

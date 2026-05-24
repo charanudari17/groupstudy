@@ -19,4 +19,29 @@ pool.on('error', (err) => {
     console.error('Unexpected error on idle client', err);
 });
 
+const initDb = async () => {
+    try {
+        console.log('Running automatic database migrations...');
+        // Alter users table to add profile_picture_url and is_admin
+        await pool.query('ALTER TABLE users ADD COLUMN IF NOT EXISTS profile_picture_url TEXT;');
+        await pool.query('ALTER TABLE users ADD COLUMN IF NOT EXISTS is_admin BOOLEAN DEFAULT FALSE;');
+        
+        // Create direct_messages table
+        await pool.query(`
+            CREATE TABLE IF NOT EXISTS direct_messages (
+                id SERIAL PRIMARY KEY,
+                sender_id INTEGER REFERENCES users(id) ON DELETE CASCADE,
+                receiver_id INTEGER REFERENCES users(id) ON DELETE CASCADE,
+                content TEXT NOT NULL,
+                created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+            );
+        `);
+        console.log('Database migrations completed successfully.');
+    } catch (err) {
+        console.error('Database migration error:', err);
+    }
+};
+
+initDb();
+
 module.exports = pool;

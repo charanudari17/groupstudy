@@ -77,7 +77,7 @@ const StudyGroup = {
 
     getMembers: async (groupId) => {
         const query = `
-            SELECT u.id, u.username, u.full_name, gm.role, gm.joined_at
+            SELECT u.id, u.username, u.full_name, u.profile_picture_url, gm.role, gm.joined_at
             FROM group_members gm
             JOIN users u ON gm.user_id = u.id
             WHERE gm.group_id = $1

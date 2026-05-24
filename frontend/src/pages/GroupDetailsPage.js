@@ -33,13 +33,14 @@ function GroupDetailsPage() {
     const [newMilestone, setNewMilestone] = useState({
         title: '',
         description: '',
+        targetDate: ''
     });
-
-    const loggedInUser = JSON.parse(localStorage.getItem('user') || '{}');
 
     // Loading & Error states
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState('');
+
+    const loggedInUser = JSON.parse(localStorage.getItem('user') || '{}');
 
     // Load group data
     const fetchGroupData = async () => {
@@ -60,7 +61,10 @@ function GroupDetailsPage() {
             console.error('Fetch group data error:', err);
             setError('Failed to load group details.');
         } finally {
-            setLoading(false);
+            // Emulate loading delay for premium shimmer loaders
+            setTimeout(() => {
+                setLoading(false);
+            }, 600);
         }
     };
 
@@ -80,9 +84,9 @@ function GroupDetailsPage() {
             navigate('/login');
             return;
         }
+        
         fetchGroupData();
 
-        // Start polling for chat messages every 4 seconds to make chat feel live
         const interval = setInterval(() => {
             fetchMessagesOnly();
         }, 4000);
@@ -91,7 +95,6 @@ function GroupDetailsPage() {
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [groupId, navigate]);
 
-    // Scroll to bottom of chat whenever messages list updates
     useEffect(() => {
         if (messagesEndRef.current) {
             messagesEndRef.current.scrollIntoView({ behavior: 'smooth' });
@@ -129,7 +132,6 @@ function GroupDetailsPage() {
             setNewNote({ title: '', content: '', fileUrl: '' });
             setShowNoteForm(false);
             
-            // Refresh notes
             const notesRes = await apiService.getGroupNotes(groupId);
             setNotes(notesRes.data.notes || []);
         } catch (err) {
@@ -167,7 +169,6 @@ function GroupDetailsPage() {
             setNewMilestone({ title: '', description: '', targetDate: '' });
             setShowMilestoneForm(false);
 
-            // Refresh milestones
             const milestonesRes = await apiService.getGroupMilestones(groupId);
             setMilestones(milestonesRes.data.milestones || []);
         } catch (err) {
@@ -180,7 +181,6 @@ function GroupDetailsPage() {
     const handleToggleMilestone = async (milestoneId) => {
         try {
             await apiService.toggleMilestone(milestoneId);
-            // Refresh milestones list
             const milestonesRes = await apiService.getGroupMilestones(groupId);
             setMilestones(milestonesRes.data.milestones || []);
         } catch (err) {
@@ -201,7 +201,6 @@ function GroupDetailsPage() {
         }
     };
 
-    // Format SQL ISO string dates/times to clean string
     const formatDateTime = (isoString) => {
         if (!isoString) return '';
         const d = new Date(isoString);
@@ -214,17 +213,118 @@ function GroupDetailsPage() {
         return d.toLocaleDateString();
     };
 
-    if (loading) {
-        return (
-            <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '100vh', fontFamily: 'system-ui, sans-serif', color: '#667eea', fontSize: '1.5em' }}>
-                Loading study group details...
+    // Overlapping Avatar Stack renderer
+    const renderAvatarStack = () => (
+        <div className="avatar-stack" style={{ display: 'flex', paddingLeft: '10px', marginBottom: '20px' }}>
+            {members.slice(0, 5).map((member, idx) => {
+                const name = member.full_name || member.username;
+                const initials = name ? name[0].toUpperCase() : 'U';
+                const hues = [250, 280, 310, 210, 190];
+                const bg = `hsl(${hues[idx % hues.length]}, 65%, 55%)`;
+                return member.profile_picture_url ? (
+                    <img 
+                        key={member.id} 
+                        src={member.profile_picture_url} 
+                        alt={name} 
+                        title={name} 
+                        style={{
+                            width: '36px',
+                            height: '36px',
+                            borderRadius: '50%',
+                            border: '2px solid #161f30',
+                            marginLeft: '-10px',
+                            zIndex: 10 - idx,
+                            boxShadow: '0 4px 10px rgba(0,0,0,0.3)',
+                            objectFit: 'cover',
+                            cursor: 'default'
+                        }}
+                    />
+                ) : (
+                    <div 
+                        key={member.id} 
+                        className="stack-avatar" 
+                        style={{
+                            width: '36px',
+                            height: '36px',
+                            borderRadius: '50%',
+                            backgroundColor: bg,
+                            color: 'white',
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            fontWeight: '800',
+                            fontSize: '0.85em',
+                            border: '2px solid #161f30',
+                            marginLeft: '-10px',
+                            zIndex: 10 - idx,
+                            boxShadow: '0 4px 10px rgba(0,0,0,0.3)',
+                            cursor: 'default'
+                        }}
+                        title={name}
+                    >
+                        {initials}
+                    </div>
+                );
+            })}
+            {members.length > 5 && (
+                <div 
+                    className="stack-avatar-more"
+                    style={{
+                        width: '36px',
+                        height: '36px',
+                        borderRadius: '50%',
+                        backgroundColor: '#1e293b',
+                        color: 'var(--text-muted)',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        fontWeight: '800',
+                        fontSize: '0.8em',
+                        border: '2px solid #161f30',
+                        marginLeft: '-10px',
+                        zIndex: 0,
+                        boxShadow: '0 4px 10px rgba(0,0,0,0.3)'
+                    }}
+                >
+                    +{members.length - 5}
+                </div>
+            )}
+        </div>
+    );
+
+    // Premium Skeleton Shimmer Loader
+    const renderSkeletonLoader = () => (
+        <div className="skeleton-container animate-fade-in">
+            <nav className="dashboard-nav-skeleton skeleton-shimmer" style={{ height: '70px', width: '100%', marginBottom: '30px', opacity: 0.15 }}></nav>
+            <div className="group-container" style={{ paddingTop: 0 }}>
+                <aside className="group-sidebar">
+                    <div className="nav-menu-skeleton skeleton-shimmer" style={{ height: '180px', borderRadius: '20px', marginBottom: '20px' }} />
+                    <div className="nav-menu-skeleton skeleton-shimmer" style={{ height: '240px', borderRadius: '20px' }} />
+                </aside>
+                <main className="group-content" style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.05)', borderRadius: '24px' }}>
+                    <div className="tabs-skeleton" style={{ display: 'flex', gap: '5px', padding: '10px', background: 'rgba(0,0,0,0.2)' }}>
+                        <div className="skeleton-shimmer" style={{ flex: 1, height: '40px', borderRadius: '8px' }} />
+                        <div className="skeleton-shimmer" style={{ flex: 1, height: '40px', borderRadius: '8px' }} />
+                        <div className="skeleton-shimmer" style={{ flex: 1, height: '40px', borderRadius: '8px' }} />
+                    </div>
+                    <div className="tab-pane">
+                        <div className="skeleton-line skeleton-shimmer" style={{ width: '40%', height: '24px', marginBottom: '25px', borderRadius: '6px' }} />
+                        <div className="skeleton-line skeleton-shimmer" style={{ width: '85%', height: '50px', marginBottom: '15px', borderRadius: '12px' }} />
+                        <div className="skeleton-line skeleton-shimmer" style={{ width: '60%', height: '50px', marginBottom: '15px', borderRadius: '12px' }} />
+                        <div className="skeleton-line skeleton-shimmer" style={{ width: '75%', height: '50px', borderRadius: '12px' }} />
+                    </div>
+                </main>
             </div>
-        );
+        </div>
+    );
+
+    if (loading) {
+        return renderSkeletonLoader();
     }
 
     if (!group) {
         return (
-            <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center', height: '100vh', fontFamily: 'system-ui, sans-serif', color: '#e53e3e', gap: '15px' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center', height: '100vh', fontFamily: 'Outfit, sans-serif', color: '#ef4444', gap: '15px' }}>
                 <h3>Study Group not found!</h3>
                 <button className="btn btn-primary" onClick={() => navigate('/dashboard')}>Back to Dashboard</button>
             </div>
@@ -232,13 +332,27 @@ function GroupDetailsPage() {
     }
 
     return (
-        <div className="group-details-page">
+        <div className="group-details-page animate-fade-in">
             <nav className="group-nav">
-                <button onClick={() => navigate('/dashboard')} className="back-btn">← Back to Dashboard</button>
-                <h1 style={{ marginLeft: '20px' }}>📚 {group.name}</h1>
-                <span style={{ fontSize: '0.9em', padding: '5px 12px', backgroundColor: '#eef2ff', color: '#667eea', borderRadius: '20px', fontWeight: 'bold' }}>
-                    {group.subject.toUpperCase()}
-                </span>
+                <div style={{ display: 'flex', alignItems: 'center' }}>
+                    <button onClick={() => navigate('/dashboard')} className="back-btn">← Back to Dashboard</button>
+                    <h1 style={{ marginLeft: '20px' }}>📚 {group.name}</h1>
+                    <span className="subject-tag" style={{ marginLeft: '15px' }}>
+                        {group.subject.toUpperCase()}
+                    </span>
+                </div>
+                <div className="nav-user" onClick={() => navigate('/profile')} style={{ cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '10px' }}>
+                    {loggedInUser.profilePictureUrl || loggedInUser.profile_picture_url ? (
+                        <img 
+                            src={loggedInUser.profilePictureUrl || loggedInUser.profile_picture_url} 
+                            alt="Logo" 
+                            className="nav-avatar-logo" 
+                            style={{ width: '32px', height: '32px', borderRadius: '50%', objectFit: 'cover' }} 
+                        />
+                    ) : (
+                        <span className="user-badge">{loggedInUser.fullName ? loggedInUser.fullName[0] : (loggedInUser.username ? loggedInUser.username[0].toUpperCase() : 'U')}</span>
+                    )}
+                </div>
             </nav>
 
             {error && (
@@ -264,15 +378,17 @@ function GroupDetailsPage() {
 
                     <div className="members-box">
                         <h3>Members List</h3>
+                        {renderAvatarStack()}
                         <ul className="members-list">
                             {members.map(member => (
                                 <li key={member.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                                     <span>{member.full_name || member.username}</span>
                                     <span style={{
                                         fontSize: '0.75em', padding: '3px 8px', borderRadius: '10px',
-                                        backgroundColor: member.role === 'admin' ? '#ffe8e8' : '#e2e8f0',
-                                        color: member.role === 'admin' ? '#c53030' : '#4a5568',
-                                        fontWeight: 'bold'
+                                        backgroundColor: member.role === 'admin' ? 'rgba(239, 68, 68, 0.15)' : 'rgba(255,255,255,0.05)',
+                                        color: member.role === 'admin' ? '#f87171' : 'var(--text-muted)',
+                                        fontWeight: 'bold',
+                                        border: member.role === 'admin' ? '1px solid rgba(239, 68, 68, 0.3)' : '1px solid rgba(255,255,255,0.05)'
                                     }}>
                                         {member.role}
                                     </span>
@@ -324,11 +440,19 @@ function GroupDetailsPage() {
                                             const isMe = msg.user_id === loggedInUser?.id || msg.username === loggedInUser?.username;
                                             return (
                                                 <div key={msg.id} className={`message-bubble ${isMe ? 'message-me' : 'message-other'}`}>
-                                                    {!isMe && (
-                                                        <div className="chat-avatar">
-                                                            {msg.full_name ? msg.full_name[0] : (msg.username ? msg.username[0].toUpperCase() : 'U')}
-                                                        </div>
-                                                    )}
+                                                     {!isMe && (
+                                                         <div className="chat-avatar" style={{ overflow: 'hidden', padding: 0 }}>
+                                                             {msg.profile_picture_url ? (
+                                                                 <img 
+                                                                     src={msg.profile_picture_url} 
+                                                                     alt="Avatar" 
+                                                                     style={{ width: '100%', height: '100%', objectFit: 'cover' }} 
+                                                                 />
+                                                             ) : (
+                                                                 msg.full_name ? msg.full_name[0] : (msg.username ? msg.username[0].toUpperCase() : 'U')
+                                                             )}
+                                                         </div>
+                                                     )}
                                                     <div className="message-content-wrapper">
                                                         <div className="message-header">
                                                             <strong>{isMe ? 'You' : (msg.full_name || msg.username)}</strong>
@@ -371,9 +495,9 @@ function GroupDetailsPage() {
 
                             {showNoteForm && (
                                 <form onSubmit={handleCreateNote} style={{
-                                    backgroundColor: '#f7fafc', padding: '20px', borderRadius: '8px',
+                                    backgroundColor: 'rgba(0,0,0,0.2)', padding: '20px', borderRadius: '8px',
                                     marginBottom: '30px', display: 'flex', flexDirection: 'column', gap: '12px',
-                                    border: '1px solid #e2e8f0'
+                                    border: '1px solid var(--border-color)'
                                 }}>
                                     <div style={{ display: 'flex', flexDirection: 'column', gap: '5px' }}>
                                         <label style={{ fontWeight: 'bold', fontSize: '0.9em' }}>Note Title *</label>
@@ -383,7 +507,7 @@ function GroupDetailsPage() {
                                             value={newNote.title}
                                             onChange={(e) => setNewNote(prev => ({ ...prev, title: e.target.value }))}
                                             required
-                                            style={{ padding: '8px', borderRadius: '4px', border: '1px solid #cbd5e0' }}
+                                            style={{ padding: '8px', borderRadius: '4px', border: '1px solid var(--border-color)' }}
                                         />
                                     </div>
 
@@ -394,7 +518,7 @@ function GroupDetailsPage() {
                                             value={newNote.content}
                                             onChange={(e) => setNewNote(prev => ({ ...prev, content: e.target.value }))}
                                             rows="5"
-                                            style={{ padding: '8px', borderRadius: '4px', border: '1px solid #cbd5e0', resize: 'vertical' }}
+                                            style={{ padding: '8px', borderRadius: '4px', border: '1px solid var(--border-color)', resize: 'vertical' }}
                                         />
                                     </div>
 
@@ -405,7 +529,7 @@ function GroupDetailsPage() {
                                             placeholder="https://drive.google.com/..."
                                             value={newNote.fileUrl}
                                             onChange={(e) => setNewNote(prev => ({ ...prev, fileUrl: e.target.value }))}
-                                            style={{ padding: '8px', borderRadius: '4px', border: '1px solid #cbd5e0' }}
+                                            style={{ padding: '8px', borderRadius: '4px', border: '1px solid var(--border-color)' }}
                                         />
                                     </div>
 
@@ -417,20 +541,20 @@ function GroupDetailsPage() {
 
                             {viewingNote && (
                                 <div style={{
-                                    backgroundColor: '#fffaf0', border: '2px solid #ed8936', padding: '25px',
-                                    borderRadius: '8px', marginBottom: '25px'
+                                    backgroundColor: 'rgba(245, 158, 11, 0.05)', border: '1px solid rgba(245, 158, 11, 0.3)', padding: '25px',
+                                    borderRadius: '16px', marginBottom: '25px'
                                 }}>
                                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '15px' }}>
-                                        <h3 style={{ margin: 0, color: '#dd6b20' }}>📄 {viewingNote.title}</h3>
+                                        <h3 style={{ margin: 0, color: '#f59e0b' }}>📄 {viewingNote.title}</h3>
                                         <button className="btn btn-secondary btn-small" onClick={() => setViewingNote(null)}>Close View</button>
                                     </div>
-                                    <p style={{ fontSize: '0.9em', color: '#718096', marginBottom: '15px' }}>
+                                    <p style={{ fontSize: '0.9em', color: 'var(--text-muted)', marginBottom: '15px' }}>
                                         Shared by {viewingNote.full_name || viewingNote.username} on {formatDateOnly(viewingNote.created_at)}
                                     </p>
                                     {viewingNote.content && (
                                         <div style={{
-                                            whiteSpace: 'pre-wrap', backgroundColor: 'white', padding: '15px',
-                                            borderRadius: '6px', border: '1px solid #e2e8f0', marginBottom: '15px',
+                                            whiteSpace: 'pre-wrap', backgroundColor: 'rgba(0,0,0,0.3)', padding: '15px',
+                                            borderRadius: '8px', border: '1px solid var(--border-color)', marginBottom: '15px',
                                             maxHeight: '200px', overflowY: 'auto'
                                         }}>
                                             {viewingNote.content}
@@ -446,7 +570,7 @@ function GroupDetailsPage() {
 
                             <div className="notes-list">
                                 {notes.length === 0 ? (
-                                    <p style={{ color: '#a0aec0', fontStyle: 'italic' }}>No notes shared in this group yet.</p>
+                                    <p style={{ color: 'var(--text-muted)', fontStyle: 'italic' }}>No notes shared in this group yet.</p>
                                 ) : (
                                     notes.map(note => (
                                         <div key={note.id} className="note-item">
@@ -461,7 +585,7 @@ function GroupDetailsPage() {
                                                 <button 
                                                     className="btn btn-small btn-secondary" 
                                                     onClick={() => handleDeleteNote(note.id)}
-                                                    style={{ color: '#c62828', borderColor: '#ffcdd2' }}
+                                                    style={{ color: '#ef4444', borderColor: '#fee2e2' }}
                                                 >
                                                     Delete
                                                 </button>
@@ -485,9 +609,9 @@ function GroupDetailsPage() {
 
                             {showMilestoneForm && (
                                 <form onSubmit={handleCreateMilestone} style={{
-                                    backgroundColor: '#f7fafc', padding: '20px', borderRadius: '8px',
+                                    backgroundColor: 'rgba(0,0,0,0.2)', padding: '20px', borderRadius: '8px',
                                     marginBottom: '30px', display: 'flex', flexDirection: 'column', gap: '12px',
-                                    border: '1px solid #e2e8f0'
+                                    border: '1px solid var(--border-color)'
                                 }}>
                                     <div style={{ display: 'flex', flexDirection: 'column', gap: '5px' }}>
                                         <label style={{ fontWeight: 'bold', fontSize: '0.9em' }}>Milestone Title *</label>
@@ -497,7 +621,7 @@ function GroupDetailsPage() {
                                             value={newMilestone.title}
                                             onChange={(e) => setNewMilestone(prev => ({ ...prev, title: e.target.value }))}
                                             required
-                                            style={{ padding: '8px', borderRadius: '4px', border: '1px solid #cbd5e0' }}
+                                            style={{ padding: '8px', borderRadius: '4px', border: '1px solid var(--border-color)' }}
                                         />
                                     </div>
 
@@ -508,7 +632,7 @@ function GroupDetailsPage() {
                                             value={newMilestone.targetDate}
                                             onChange={(e) => setNewMilestone(prev => ({ ...prev, targetDate: e.target.value }))}
                                             required
-                                            style={{ padding: '8px', borderRadius: '4px', border: '1px solid #cbd5e0' }}
+                                            style={{ padding: '8px', borderRadius: '4px', border: '1px solid var(--border-color)' }}
                                         />
                                     </div>
 
@@ -519,7 +643,7 @@ function GroupDetailsPage() {
                                             placeholder="Optional details..."
                                             value={newMilestone.description}
                                             onChange={(e) => setNewMilestone(prev => ({ ...prev, description: e.target.value }))}
-                                            style={{ padding: '8px', borderRadius: '4px', border: '1px solid #cbd5e0' }}
+                                            style={{ padding: '8px', borderRadius: '4px', border: '1px solid var(--border-color)' }}
                                         />
                                     </div>
 
@@ -531,7 +655,7 @@ function GroupDetailsPage() {
 
                             <div className="milestones-list">
                                 {milestones.length === 0 ? (
-                                    <p style={{ color: '#a0aec0', fontStyle: 'italic' }}>No goals or milestones created yet.</p>
+                                    <p style={{ color: 'var(--text-muted)', fontStyle: 'italic' }}>No goals or milestones created yet.</p>
                                 ) : (
                                     milestones.map(milestone => (
                                         <div key={milestone.id} className={`milestone-item ${milestone.is_completed ? 'completed' : ''}`}>
@@ -548,12 +672,12 @@ function GroupDetailsPage() {
                                                     {milestone.title}
                                                 </h4>
                                                 <p>Target Date: {formatDateOnly(milestone.target_date)}</p>
-                                                {milestone.description && <p style={{ fontSize: '0.85em', color: '#718096' }}>{milestone.description}</p>}
+                                                {milestone.description && <p style={{ fontSize: '0.85em', color: 'var(--text-muted)' }}>{milestone.description}</p>}
                                             </div>
                                             <button 
                                                 className="btn btn-small btn-secondary" 
                                                 onClick={() => handleDeleteMilestone(milestone.id)}
-                                                style={{ color: '#c62828', borderColor: '#ffcdd2' }}
+                                                style={{ color: '#ef4444', borderColor: '#fee2e2' }}
                                             >
                                                 Delete
                                             </button>
@@ -568,7 +692,7 @@ function GroupDetailsPage() {
                     {activeTab === 'schedule' && (
                         <div className="tab-pane">
                             <h3>Upcoming Group Study Sessions</h3>
-                            <p style={{ color: '#718096', marginBottom: '20px' }}>
+                            <p style={{ color: 'var(--text-muted)', marginBottom: '20px' }}>
                                 Gather with your group online or at the designated meeting location.
                             </p>
 
@@ -579,7 +703,7 @@ function GroupDetailsPage() {
                                         <p>📅 Every Monday at 10:00 AM</p>
                                         <p>📍 Location: Library 2nd Floor (Or online Zoom)</p>
                                     </div>
-                                    <span style={{ padding: '5px 12px', backgroundColor: '#e2e8f0', borderRadius: '15px', fontSize: '0.85em', fontWeight: 'bold' }}>
+                                    <span style={{ padding: '5px 12px', backgroundColor: 'rgba(255,255,255,0.05)', border: '1px solid var(--border-color)', borderRadius: '15px', fontSize: '0.85em', fontWeight: 'bold' }}>
                                         Recurring
                                     </span>
                                 </div>
@@ -590,15 +714,15 @@ function GroupDetailsPage() {
                                         <p>📅 Tomorrow at 2:00 PM</p>
                                         <p>📍 Location: Online (Link shared in Chat)</p>
                                     </div>
-                                    <span style={{ padding: '5px 12px', backgroundColor: '#fed7d7', color: '#9b2c2c', borderRadius: '15px', fontSize: '0.85em', fontWeight: 'bold' }}>
+                                    <span style={{ padding: '5px 12px', backgroundColor: 'rgba(239, 68, 68, 0.15)', border: '1px solid rgba(239, 68, 68, 0.3)', color: '#f87171', borderRadius: '15px', fontSize: '0.85em', fontWeight: 'bold' }}>
                                         One-Shot
                                     </span>
                                 </div>
                             </div>
 
-                            <div style={{ marginTop: '30px', padding: '20px', backgroundColor: '#f7fafc', borderRadius: '8px', border: '1px dashed #667eea', textAlign: 'center' }}>
-                                <p style={{ fontWeight: '600', color: '#4a5568', margin: '0 0 10px 0' }}>Need to schedule another session?</p>
-                                <p style={{ fontSize: '0.9em', color: '#718096', margin: '0 0 15px 0' }}>Align with your group members in the Chat to propose a new time slot.</p>
+                            <div style={{ marginTop: '30px', padding: '20px', backgroundColor: 'rgba(0,0,0,0.2)', borderRadius: '12px', border: '1px dashed rgba(99, 102, 241, 0.3)', textAlign: 'center' }}>
+                                <p style={{ fontWeight: '600', color: 'var(--text-main)', margin: '0 0 10px 0' }}>Need to schedule another session?</p>
+                                <p style={{ fontSize: '0.9em', color: 'var(--text-muted)', margin: '0 0 15px 0' }}>Align with your group members in the Chat to propose a new time slot.</p>
                                 <button className="btn btn-primary" onClick={() => setActiveTab('chat')}>Open Chat to Discuss</button>
                             </div>
                         </div>

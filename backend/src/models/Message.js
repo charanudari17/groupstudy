@@ -15,7 +15,7 @@ const Message = {
 
     getGroupMessages: async (groupId, limit = 50) => {
         const query = `
-            SELECT m.id, m.content, m.created_at, u.username, u.full_name
+            SELECT m.id, m.content, m.created_at, m.user_id, u.username, u.full_name, u.profile_picture_url
             FROM messages m
             JOIN users u ON m.user_id = u.id
             WHERE m.group_id = $1

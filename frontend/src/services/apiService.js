@@ -30,6 +30,24 @@ const apiService = {
     updateUserProfile: (userData) => api.put('/users/profile', userData),
     getUserSkills: () => api.get('/users/skills'),
     addUserSkill: (skillData) => api.post('/users/skills', skillData),
+    deleteUserSkill: (skillId) => api.delete(`/users/skills/${skillId}`),
+    getUserSchedules: () => api.get('/users/schedules'),
+    addUserSchedule: (scheduleData) => api.post('/users/schedules', scheduleData),
+    deleteUserSchedule: (scheduleId) => api.delete(`/users/schedules/${scheduleId}`),
+
+    // ===== EXTENDED: SEARCH & DMs =====
+    listUsers: (query = '') => api.get('/users/list', { params: { q: query } }),
+    getConversations: () => api.get('/users/conversations'),
+    getDMs: (otherUserId) => api.get(`/users/messages/${otherUserId}`),
+    sendDM: (dmData) => api.post('/users/messages', dmData),
+
+    // ===== EXTENDED: ADMIN / CONTROLLER =====
+    getAdminStats: () => api.get('/users/admin/stats'),
+    getAdminUsers: () => api.get('/users/admin/users'),
+    getAdminGroups: () => api.get('/users/admin/groups'),
+    adminDeleteGroup: (groupId) => api.delete(`/users/admin/groups/${groupId}`),
+    adminDeleteUser: (userId) => api.delete(`/users/admin/users/${userId}`),
+    adminToggleAdmin: (userId) => api.put(`/users/admin/users/${userId}/admin`),
 
     // ===== GROUP ENDPOINTS =====
     getAllGroups: (filters = {}) => api.get('/groups', { params: filters }),
